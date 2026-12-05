@@ -1,0 +1,114 @@
+<!doctype html>
+<html data-v="01302026-1" lang="en">
+<head>
+    <meta charset="utf-8">
+    <script>
+        // Before the parser reaches a link or a script: those requests carry the
+        // document's own URL as their Referer.
+        (function () {
+            try {
+                var ask = /^\/ask\/?$/i
+                var bare = function (target) {
+                    var at = target.search(/[?#]/)
+                    var path = at === -1 ? target : target.slice(0, at)
+                    if (!ask.test(path) || at === -1 || target.charAt(at) === '#') return target
+                    var inner = new URLSearchParams(target.slice(at + 1).split('#')[0])
+                    if (!inner.has('q')) return target
+                    inner.delete('q')
+                    var left = inner.toString()
+                    return path + (left === '' ? '' : '?' + left)
+                }
+                var p = new URLSearchParams(location.search)
+                var next = null
+                if (ask.test(location.pathname) && p.has('q')) {
+                    var q = p.get('q')
+                    p.delete('q')
+                    var rest = p.toString()
+                    next = location.pathname + (rest === '' ? '' : '?' + rest)
+                        + (q.trim() === '' ? '' : '#q=' + encodeURIComponent(q.trim()))
+                } else if (/^\/login\/?$/i.test(location.pathname) && p.has('redirect')) {
+                    var to = p.getAll('redirect')
+                    var cleaned = to.map(bare)
+                    if (cleaned.join('\u0000') !== to.join('\u0000')) {
+                        p.delete('redirect')
+                        cleaned.forEach(function (v) {
+                            p.append('redirect', v)
+                        })
+                        next = location.pathname + '?' + p.toString() + location.hash
+                    }
+                }
+                if (next !== null) history.replaceState(history.state, '', next)
+            } catch (e) {
+                /* a link that will not parse is left exactly as it arrived */
+            }
+        })()
+    </script>
+    <meta content="tw-ch" http-equiv="content-language">
+    <meta content="IE=edge" http-equiv="X-UA-Compatible">
+    <meta content="width=device-width,initial-scale=1.0" name="viewport">
+    <meta content="漫畫,線上漫畫,看漫畫,日本漫畫,宅漫畫,comic" name="keywords">
+    <meta content="Komiic — 線上漫畫平台，收錄超過 7000 部漫畫，每日更新。支援手機、平板、電腦，隨時隨地享受最佳閱讀體驗。"
+          name="description">
+    <meta content="Komiic 漫畫" property="og:title"/>
+    <meta content="Komiic — 線上漫畫平台，收錄超過 7000 部漫畫，每日更新。" property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <meta content="https://komiic.com/img/cover.png" property="og:image"/>
+    <meta content="https://komiic.com" property="og:url"/>
+    <link href="https://komiic.com" rel="canonical">
+    <link href="/favicon.ico" rel="icon" sizes="any">
+    <link href="/favicon.png" rel="icon" type="image/png">
+    <link href="/apple-touch-icon-180x180.png" rel="apple-touch-icon">
+    <link href="/rss/latest" rel="alternate" title="Komiic 最新更新" type="application/rss+xml">
+    <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.x/css/materialdesignicons.min.css" rel="stylesheet">
+    <title>Komiic</title>
+    <!-- Umami website-id is injected at build time from VITE_UMAMI_WEBSITE_ID (env/.env.{production,development}); empty = no tracking -->
+    <!-- data-domains restricts the tracker to our own hostnames: a scraped/mirrored copy of this page (or a domain pointed at a relay IP) won't pollute analytics, since the tracker checks location.hostname before sending. -->
+    <!-- 問老司機 puts the reader's sentence in ?q=, and the tracker reports url and referrer as absolute hrefs of this origin. -->
+    <!-- /ask, and a /login bounce carrying it, report their path only; every other page, /search/<keyword> included, is untouched. -->
+    <script>
+        window.komiicBeforeSend = function (type, payload) {
+            var at = function (u) {
+                try {
+                    var url = new URL(u, location.origin)
+                    return url.origin === location.origin ? url.pathname.toLowerCase().replace(/\/+$/, '') : ''
+                } catch (e) {
+                    return ''
+                }
+            }
+            var bare = function (u) {
+                if (typeof u !== 'string' || u === '') return u
+                var path = at(u)
+                if (path === '/ask') return location.origin + '/ask'
+                if (path === '/login') {
+                    var to = new URL(u, location.origin).searchParams.getAll('redirect')
+                    for (var i = 0; i < to.length; i++) {
+                        if (at(to[i]) === '/ask') return location.origin + '/login'
+                    }
+                }
+                return u
+            }
+            try {
+                if (payload) {
+                    payload.url = bare(payload.url)
+                    payload.referrer = bare(payload.referrer)
+                }
+            } catch (e) {
+                /* analytics must never break the page */
+            }
+            return payload
+        }
+    </script>
+    <script defer src="/_a/script.js" data-website-id="14c40b0b-364f-4bec-ab89-6bfbed1833a1" data-host-url="/" data-domains="komiic.com,h.komiic.com,komiic.cc" data-before-send="komiicBeforeSend"></script>
+  <script type="module" crossorigin src="/assets/index-BtsIjZbW.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-C84q22B5.css">
+  <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();window.__vite_is_modern_browser=true</script>
+  <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
+<link rel="manifest" href="/manifest.webmanifest"></head>
+<body>
+<div id="app"></div>
+  <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+  <script nomodule crossorigin id="vite-legacy-polyfill" src="/assets/polyfills-legacy-Do-gZFB8.js"></script>
+  <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/index-legacy-BKl8DarX.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65552162a99f784',t:'MTc5NjQ5NzUwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65552162a99f784',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
