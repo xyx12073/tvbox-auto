@@ -1,0 +1,17 @@
+{
+  "urls": [
+    {
+      "name": "[live] 范明明",
+      "url": "https://120733.xyz/tvbox/live/范明明_4b7b61.m3u"
+    },
+    {
+      "name": "[video] 王二小",
+      "url": "https://120733.xyz/tvbox/video/王二小_fa45fd.js"
+    },
+    {
+      "name": "[live] 裤佬IPTV",
+      "url": "https://120733.xyz/tvbox/live/裤佬IPTV_4faae3.m3u"
+    }
+  ],
+  "name": "私人聚合接口"
+}
