@@ -1,0 +1,12 @@
+{
+  "video": [
+    { "name": "饭太硬", "url": "http://www.饭太硬.net/tv" },
+    { "name": "肥猫", "url": "http://肥猫.net/tv" },
+    { "name": "摸鱼", "url": "http://我不是.摸鱼儿.top" },
+    { "name": "王二小", "url": "https://9280.kstore.vip/aiwex.json" }
+  ],
+  "live": [
+    { "name": "裤佬IPTV", "url": "https://iptv.445569.xyz/live.m3u" },
+    { "name": "范明明", "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u" }
+  ]
+}
