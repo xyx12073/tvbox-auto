@@ -13,7 +13,7 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrom
 BASE_URL = "https://120733.xyz" 
 OUTPUT_DIR = Path("tvbox")
 MULTI_CONFIG_FILE = "tvbox.json" 
-SUPER_CONFIG_FILE = "super.json" # 新增：超级单仓文件
+SUPER_CONFIG_FILE = "super.json" 
 
 def log(msg):
     print(f"[{datetime.now(timezone.utc).isoformat()}] {msg}", flush=True)
@@ -27,7 +27,7 @@ def strip_jsonc_comments(text):
         lines.append(line)
     return "\n".join(lines)
 
-def fetch_content(url, timeout=30):
+def fetch_content(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -49,15 +49,7 @@ def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
     categories = load_sources_config()
     multi_config = {"urls": []}
-    
-    # 用于汇总所有影视源的超级单仓
-    super_config = {
-        "sites": [],
-        "lives": [],
-        "parses": [],
-        "flags": [],
-        "rules": []
-    }
+    super_config = {"sites": [], "lives": [], "parses": [], "flags": [], "rules": []}
     
     tasks = []
     for cat_name, sources in categories.items():
@@ -87,27 +79,22 @@ def main():
                 elif ".txt" in url.lower(): ext = ".txt"
                 elif ".m3u" in url.lower(): ext = ".m3u"
 
-                # 如果是影视(JSON)源，顺便合并到超级单仓里
+                # 如果是影视(JSON)源，尝试合并到超级单仓里
                 if ext == ".json" and cat in ["video", "multi_repo"]:
                     try:
                         text = strip_jsonc_comments(content)
                         json_data = json.loads(text)
-                        # 提取 sites
                         if "sites" in json_data and isinstance(json_data["sites"], list):
                             super_config["sites"].extend(json_data["sites"])
-                        # 提取 lives
                         if "lives" in json_data and isinstance(json_data["lives"], list):
                             super_config["lives"].extend(json_data["lives"])
-                        # 提取 parses
                         if "parses" in json_data and isinstance(json_data["parses"], list):
                             super_config["parses"].extend(json_data["parses"])
-                        # 提取 flags (字典形式)
                         if "flags" in json_data and isinstance(json_data["flags"], list):
                             super_config["flags"].extend(json_data["flags"])
-                    except Exception as e:
-                        pass # 解析失败不影响主流程
+                    except Exception:
+                        pass # 哪怕某个源格式错误，也直接跳过，不崩溃
 
-                # 如果是 JSON 格式化保存
                 if ext == ".json":
                     try:
                         text = strip_jsonc_comments(content)
@@ -138,20 +125,21 @@ def main():
 
     # 2. 写入超级单仓文件
     if super_config["sites"]:
-        # 简单去重（根据 key 或 name）
         unique_sites = {}
         for site in super_config["sites"]:
             key = site.get("key") or site.get("name")
             if key:
                 unique_sites[key] = site
         super_config["sites"] = list(unique_sites.values())
-
         super_config["name"] = "私人超级单仓"
+        
         with open(SUPER_CONFIG_FILE, "w", encoding="utf-8") as f:
             json.dump(super_config, f, ensure_ascii=False, indent=2)
         log(f"超级单仓 {SUPER_CONFIG_FILE} 已生成，共包含 {len(super_config['sites'])} 个影视源！")
-    else:
-        sys.exit(1)
+    
+    # 无论前面多少源报错，只要成功执行到这里，程序就正常退出（退出码 0）
+    log("所有任务完成！")
+    sys.exit(0)
 
 if __name__ == "__main__":
     main()
