@@ -36,7 +36,9 @@ def fetch_content(url, timeout=15):
             raw = raw[3:]
         return raw.decode("utf-8", "ignore")
     except Exception as e:
-        raise Exception(f"Fetch error: {e}")
+        # 捕获所有网络异常，只打印错误信息，不中断整个程序
+        log(f"FAIL (Network): {e}")
+        return None 
 
 def load_sources_config(path="config/sources.json"):
     with open(path, "r", encoding="utf-8") as f:
@@ -68,6 +70,9 @@ def main():
             cat, name, url = fut_map[fut]
             try:
                 content = fut.result()
+                if content is None:  # 跳过网络失败的源
+                    continue
+
                 safe_name = re.sub(r'[\\/*?:"<>|]', "", name)
                 cat_dir = OUTPUT_DIR / cat
                 cat_dir.mkdir(exist_ok=True)
@@ -79,7 +84,6 @@ def main():
                 elif ".txt" in url.lower(): ext = ".txt"
                 elif ".m3u" in url.lower(): ext = ".m3u"
 
-                # 如果是影视(JSON)源，尝试合并到超级单仓里
                 if ext == ".json" and cat in ["video", "multi_repo"]:
                     try:
                         text = strip_jsonc_comments(content)
@@ -93,7 +97,7 @@ def main():
                         if "flags" in json_data and isinstance(json_data["flags"], list):
                             super_config["flags"].extend(json_data["flags"])
                     except Exception:
-                        pass # 哪怕某个源格式错误，也直接跳过，不崩溃
+                        pass 
 
                 if ext == ".json":
                     try:
@@ -116,14 +120,12 @@ def main():
             except Exception as e:
                 log(f"FAIL [{cat}] {name} ({e})")
 
-    # 1. 写入多仓文件
     if multi_config["urls"]:
         multi_config["name"] = "私人聚合多仓"
         with open(MULTI_CONFIG_FILE, "w", encoding="utf-8") as f:
             json.dump(multi_config, f, ensure_ascii=False, indent=2)
         log(f"多仓主入口 {MULTI_CONFIG_FILE} 已生成！")
 
-    # 2. 写入超级单仓文件
     if super_config["sites"]:
         unique_sites = {}
         for site in super_config["sites"]:
@@ -137,7 +139,6 @@ def main():
             json.dump(super_config, f, ensure_ascii=False, indent=2)
         log(f"超级单仓 {SUPER_CONFIG_FILE} 已生成，共包含 {len(super_config['sites'])} 个影视源！")
     
-    # 无论前面多少源报错，只要成功执行到这里，程序就正常退出（退出码 0）
     log("所有任务完成！")
     sys.exit(0)
 
